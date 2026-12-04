@@ -536,13 +536,18 @@ function getCfg() {
 async function callChat(messages, temperature) {
   const cfg = getCfg();
   if (!cfg.apiKey) { openSettings(); throw new Error("请先在右上角设置里填写 API Key"); }
-  const res = await fetch("/api/chat", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ apiKey: cfg.apiKey, model: cfg.model, messages, temperature }),
+  const res = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.apiKey },
+    body: JSON.stringify({ model: cfg.model, messages, temperature: typeof temperature === "number" ? temperature : 0.8, stream: false }),
   });
   const data = await res.json();
-  if (!data.ok) throw new Error(data.error || "请求失败");
-  return data.content;
+  if (!res.ok) {
+    throw new Error((data && data.error && data.error.message) || ("DeepSeek 返回错误 HTTP " + res.status));
+  }
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (typeof content !== "string" || content.trim() === "") throw new Error("模型没有返回正文，请重试");
+  return content;
 }
 
 /* ================= 对话 ================= */
@@ -719,13 +724,17 @@ async function testKey() {
   if (!key) { toast("请先粘贴 API Key"); return; }
   toast("正在测试…");
   try {
-    const res = await fetch("/api/chat", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ apiKey: key, model, messages: [{ role: "user", content: "请只回复两个字：ok" }], temperature: 0 }),
+    const res = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+      body: JSON.stringify({ model, messages: [{ role: "user", content: "请只回复两个字：ok" }], temperature: 0, stream: false }),
     });
     const data = await res.json();
-    if (data.ok) { toast("连接成功 ✅ 可以开始彩排了"); }
-    else { toast("失败：" + (data.error || "未知错误")); }
+    if (res.ok && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
+      toast("连接成功 ✅ 可以开始彩排了");
+    } else {
+      toast("失败：" + ((data && data.error && data.error.message) || ("HTTP " + res.status)));
+    }
   } catch (e) { toast("网络错误：" + e.message); }
 }
 
