@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>人生彩排 · 对话彩排室</title>
+<style>
+  :root {
+    --bg: #12101c;
+    --bg2: #1b1830;
+    --panel: #232038;
+    --panel2: #2c2846;
+    --line: #383258;
+    --text: #efeaf6;
+    --muted: #a49bc0;
+    --amber: #f5b942;
+    --amber2: #ffd98a;
+    --good: #5ad1a0;
+    --bad: #f2708a;
+    --accent2: #8f7bff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #2a2146 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  input, textarea, select { font-family: inherit; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 16px 18px 60px; }
+
+  /* header */
+  header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 0 18px;
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(var(--bg) 70%, rgba(18,16,28,0));
+  }
+  .logo { font-size: 26px; }
+  header h1 { font-size: 20px; font-weight: 800; letter-spacing: .5px; }
+  header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .spacer { flex: 1; }
+  .icon-btn {
+    background: var(--panel); color: var(--text);
+    width: 40px; height: 40px; border-radius: 12px; font-size: 18px;
+    border: 1px solid var(--line); transition: .15s;
+  }
+  .icon-btn:hover { background: var(--panel2); }
+
+  /* section titles */
+  .step { font-size: 13px; color: var(--amber2); font-weight: 700; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .step::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  /* scenario grid */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 13px; text-align: left; color: var(--text); transition: .15s;
+    display: flex; gap: 10px; align-items: flex-start; position: relative;
+  }
+  .card:hover { border-color: #554c80; transform: translateY(-1px); }
+  .card.sel { border-color: var(--amber); background: #2b2438; box-shadow: 0 0 0 1px var(--amber); }
+  .card .del-x { position: absolute; top: 5px; right: 7px; font-size: 13px; line-height: 1; color: var(--muted); padding: 3px 6px; border-radius: 6px; }
+  .card .del-x:hover { color: var(--bad); background: rgba(255,255,255,.07); }
+  .add-card { border-style: dashed; color: var(--muted); align-items: center; }
+  .add-card:hover { border-color: var(--amber); color: var(--text); }
+  .card .em { font-size: 22px; }
+  .card .tt { font-weight: 700; font-size: 15px; }
+  .card .dd { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* persona */
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rel-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    padding: 7px 13px; border-radius: 999px; font-size: 13px; transition: .12s;
+  }
+  .pill:hover { border-color: #554c80; }
+  .pill.sel { background: var(--amber); color: #241a05; border-color: var(--amber); font-weight: 700; }
+
+  .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .preset { font-size: 13px; padding: 7px 12px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); }
+  .preset.sel { border-color: var(--accent2); background: #322b52; }
+
+  .slider-block { margin-top: 16px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .slider-head b { color: var(--text); }
+  input[type=range] { width: 100%; accent-color: var(--amber); height: 22px; }
+
+  .preview {
+    margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+    background: #171426; border: 1px dashed #453d6b; font-size: 13.5px; color: #d7cfe8;
+  }
+  .preview b { color: var(--amber2); }
+
+  .big-btn {
+    width: 100%; margin-top: 20px; padding: 15px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--amber), #f0a52f); color: #241a05;
+    font-size: 16px; font-weight: 800; letter-spacing: 1px; transition: .15s;
+    box-shadow: 0 8px 24px rgba(245,185,66,.25);
+  }
+  .big-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(245,185,66,.35); }
+  .big-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* chat —— 微信风：自己的气泡绿色、对方白色 */
+  #view-chat { background: #ededed; border-radius: 16px; }
+  .chat-top {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    background: #f7f7f7; border-bottom: 1px solid #e0e0e0; border-radius: 16px 16px 0 0;
+  }
+  .chat-top .info { flex: 1; min-width: 0; }
+  .chat-top .info .t1 { font-weight: 700; font-size: 15px; color: #111; }
+  .chat-top .info .t2 { font-size: 12px; color: #8a8a8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ghost-btn { background: #fff; color: #333; border: 1px solid #ddd; padding: 8px 14px; border-radius: 10px; font-size: 13px; }
+  .ghost-btn:hover { background: #f2f2f2; }
+
+  .chat-log { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px; min-height: 52vh; }
+  .msg { display: flex; }
+  .msg .bubble { max-width: 72%; padding: 10px 13px; border-radius: 8px; font-size: 15px; white-space: pre-wrap; word-break: break-word; color: #1a1a1a; }
+  .msg.npc { justify-content: flex-start; }
+  .msg.npc .bubble { background: #ffffff; border: 1px solid #e6e6e6; border-top-left-radius: 2px; box-shadow: 0 1px 1px rgba(0,0,0,.04); }
+  .msg.user { justify-content: flex-end; }
+  .msg.user .bubble { background: #95ec69; border-top-right-radius: 2px; }
+  .msg .who { font-size: 11px; color: #8a8a8a; margin-bottom: 3px; }
+  .msg.user .who { color: rgba(0,0,0,.42); }
+
+  .typing .bubble { display: flex; gap: 5px; align-items: center; background: #fff; border: 1px solid #e6e6e6; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #b3b3b3; animation: blink 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: .2s; } .dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
+
+  .err-bubble { background: #ffe3e3 !important; border: 1px solid #f0a0a0 !important; color: #a03030 !important; }
+
+  .input-bar { position: sticky; bottom: 12px; display: flex; gap: 10px; background: #f7f7f7; border: 1px solid #e0e0e0; border-radius: 12px; padding: 10px; }
+  .input-bar textarea {
+    flex: 1; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; outline: none; color: #1a1a1a;
+    font-size: 15px; resize: none; min-height: 44px; max-height: 140px; padding: 8px 10px;
+  }
+  .send-btn { background: #95ec69; color: #1a1a1a; border-radius: 10px; padding: 0 18px; font-weight: 700; font-size: 15px; }
+  .send-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* report */
+  .score-hero { display: flex; gap: 14px; align-items: stretch; }
+  .score-box { flex: 1; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 10px; }
+  .score-box .num { font-size: 34px; font-weight: 800; }
+  .score-box .lab { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .num.good { color: var(--good); } .num.bad { color: var(--bad); } .num.mid { color: var(--amber); }
+
+  .r-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 12px; }
+  .r-card .k { font-size: 12px; color: var(--amber2); font-weight: 700; margin-bottom: 6px; }
+  .r-card .v { font-size: 14.5px; color: #e7e0f2; }
+  .better-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .better-item:last-child { border-bottom: none; }
+  .better-item .orig { color: var(--muted); font-size: 13px; text-decoration: line-through; }
+  .better-item .opt { color: var(--good); font-size: 14px; margin-top: 3px; }
+  .summary-box { background: #2b2438; border: 1px solid var(--amber); }
+
+  .row-btns { display: flex; gap: 10px; margin-top: 20px; }
+  .row-btns button { flex: 1; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 700; }
+  .btn-ghost2 { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+  .btn-amber { background: var(--amber); color: #241a05; }
+
+  /* settings modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .modal-bg.show { display: flex; }
+  .modal { background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: 100%; max-width: 460px; }
+  .modal h3 { font-size: 17px; margin-bottom: 14px; }
+  .modal label { font-size: 13px; color: var(--muted); display: block; margin: 14px 0 6px; }
+  .modal input, .modal select {
+    width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 11px 12px; font-size: 14px; outline: none;
+  }
+  .modal input:focus, .modal select:focus { border-color: var(--amber); }
+  .modal textarea { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; resize: vertical; font-family: inherit; line-height: 1.5; }
+  .modal textarea:focus { border-color: var(--amber); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+  .modal-btns button { flex: 1; padding: 12px; border-radius: 11px; font-weight: 700; font-size: 14px; }
+
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: var(--panel2); border: 1px solid var(--amber); color: var(--text); padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 60; opacity: 0; transition: .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+    .card .dd { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">🎭</div>
+      <div>
+        <h1>人生彩排</h1>
+        <div class="sub">把难开口的话，先在这里练一遍</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="btnSettings" title="设置">⚙️</button>
+    </header>
+
+    <!-- ===== 设置页 ===== -->
+    <main id="view-setup">
+      <div class="step">① 选一个场景</div>
+      <div class="grid" id="scenarioGrid"></div>
+
+      <div class="step">② 设定对方人设（可选，不设也行）</div>
+      <div class="panel">
+        <div class="slider-head"><span>对方和你的关系</span></div>
+        <div class="rel-row" id="relRow"></div>
+
+        <div class="slider-head" style="margin-top:16px"><span>或直接选一张<b>预设人设卡</b></span></div>
+        <div class="preset-row" id="presetRow"></div>
+
+        <div class="slider-block">
+          <div class="slider-head"><span>性格</span><span><b id="pLabel">中性</b>（温和 ↔ 强势）</span></div>
+          <input type="range" id="personality" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><span>情绪</span><span><b id="mLabel">平静</b>（平静 ↔ 激动）</span></div>
+          <input type="range" id="mood" min="0" max="100" value="30" />
+        </div>
+
+        <div class="preview" id="preview"></div>
+      </div>
+
+      <button class="big-btn" id="btnStart" disabled>🎬 开始彩排</button>
+    </main>
+
+    <!-- ===== 彩排页 ===== -->
+    <main id="view-chat" style="display:none">
+      <div class="chat-top">
+        <div class="info">
+          <div class="t1" id="chatTitle"></div>
+          <div class="t2" id="chatPersona"></div>
+        </div>
+        <button class="ghost-btn" id="btnEnd">结束并复盘</button>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="input-bar">
+        <textarea id="input" placeholder="输入你要说的话…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button class="send-btn" id="btnSend">发送</button>
+      </div>
+    </main>
+
+    <!-- ===== 复盘页 ===== -->
+    <main id="view-report" style="display:none">
+      <div id="reportBody"></div>
+      <div class="row-btns">
+        <button class="btn-ghost2" id="btnAgain">🔁 再彩排一次</button>
+        <button class="btn-amber" id="btnBack">🎯 换场景</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-bg" id="modalSettings">
+    <div class="modal">
+      <h3>⚙️ 连接设置</h3>
+      <label>DeepSeek API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off" />
+      <label>模型</label>
+      <select id="modelSel">
+        <option value="deepseek-chat">deepseek-chat（对话，推荐）</option>
+        <option value="deepseek-reasoner">deepseek-reasoner（推理）</option>
+      </select>
+      <div class="hint">
+        Key 只保存在你本机浏览器里，不会写进代码、也不会离开你的电脑（只发给你本地的服务转发给 DeepSeek）。<br>
+        申请地址：platform.deepseek.com → API Keys
+      </div>
+      <div class="modal-btns">
+        <button class="btn-ghost2" id="btnTestKey">测试连接</button>
+        <button class="btn-amber" id="btnSaveKey">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义场景弹窗 -->
+  <div class="modal-bg" id="modalCustom">
+    <div class="modal">
+      <h3>✍️ 自定义场景</h3>
+      <label>场景标题</label>
+      <input id="cTitle" placeholder="例如：跟房东谈降租" />
+      <label>背景 / 处境</label>
+      <textarea id="cBg" rows="3" placeholder="你现在处在什么情况？例如：房租涨了，你想跟房东商量降一点。"></textarea>
+      <label>你想达成的目的</label>
+      <textarea id="cGoal" rows="2" placeholder="例如：让房东同意不涨价或少涨。"></textarea>
+      <div class="modal-btns">
+        <button class="btn-ghost2" id="btnCancelCustom">取消</button>
+        <button class="btn-amber" id="btnSaveCustom">保存并选中</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ================= 数据 ================= */
+const RELATIONS = [
+  { id: "boss", label: "老板/领导" },
+  { id: "colleague", label: "同事" },
+  { id: "friend", label: "朋友" },
+  { id: "parent", label: "父母/家人" },
+  { id: "lover", label: "恋人/对象" },
+  { id: "stranger", label: "商家/陌生人" },
+];
+
+const SCENARIOS = [
+  { id: "resign", emoji: "💼", title: "提离职", relation: "boss",
+    bg: "你在现在的公司待了一段时间，今天要正式向领导提出离职。",
+    goal: "体面地提出离职，说明原因，尽量好聚好散、不撕破脸。" },
+  { id: "raise", emoji: "💰", title: "谈加薪", relation: "boss",
+    bg: "你觉得自己的贡献和薪资不匹配，今天找领导谈加薪。",
+    goal: "有理有据地争取加薪，尽量让领导认可并给出满意答复。" },
+  { id: "refuse-loan", emoji: "🙅", title: "拒绝借钱", relation: "friend",
+    bg: "一位朋友开口向你借一笔不小的钱，你并不想借。",
+    goal: "坚定地拒绝，同时尽量不伤感情、守住自己的边界。" },
+  { id: "collect-debt", emoji: "🧾", title: "催还钱", relation: "friend",
+    bg: "朋友借了你的钱迟迟没还，已经拖了很久，你今天想开口催他还。",
+    goal: "让对方还钱，同时尽量不把关系闹僵。" },
+  { id: "apologize", emoji: "🙏", title: "道歉", relation: "friend",
+    bg: "你做了一件让对方生气的事，今天要正式道歉。",
+    goal: "真诚道歉，承担责任，争取对方的原谅。" },
+  { id: "reconcile", emoji: "🤝", title: "和解", relation: "friend",
+    bg: "你和一个人因为误会或矛盾闹僵了一段时间，今天想主动缓和关系。",
+    goal: "放下姿态，把话说开，和对方重归于好。" },
+  { id: "reject-love", emoji: "💔", title: "拒绝告白", relation: "friend",
+    bg: "一个对你有好感的人向你表白了，但你并不想接受。",
+    goal: "温柔而坚定地拒绝，明确态度，尽量不伤害对方的自尊。" },
+  { id: "breakup", emoji: "🌧️", title: "提分手", relation: "lover",
+    bg: "你决定结束一段恋爱关系，今天要正式向对方提出分手。",
+    goal: "把分手说清楚，尽量体面、少伤害，不拖泥带水。" },
+  { id: "confess-parents", emoji: "🏠", title: "和父母坦白", relation: "parent",
+    bg: "你有一件一直瞒着父母的事（如辞职、换城市、恋情等），今天决定坦白。",
+    goal: "把话说出来，争取父母的理解与支持，减少冲突。" },
+  { id: "marriage-pressure", emoji: "💍", title: "应对催婚", relation: "parent",
+    bg: "父母又在催你结婚，这次你不想再敷衍过去。",
+    goal: "既不让父母难堪，又明确表达自己的节奏和想法。" },
+  { id: "complaint", emoji: "📢", title: "投诉维权", relation: "stranger",
+    bg: "你买的东西或服务出了问题，今天要找商家或客服投诉。",
+    goal: "清晰表达诉求，争取合理的解决或赔偿。" },
+  { id: "bargain", emoji: "🛍️", title: "讨价还价", relation: "stranger",
+    bg: "你在市场或店里看中一件东西，想砍到一个心仪的价格。",
+    goal: "把价格砍下来，双方都能接受、不伤和气。" },
+  { id: "aa-date", emoji: "🍽️", title: "约会提AA", relation: "lover",
+    bg: "你和约会对象吃饭到结账环节，你希望这顿 AA 分摊。",
+    goal: "自然、不尴尬地提出 AA，照顾对方感受、不影响关系。" },
+];
+
+const PRESETS = [
+  { label: "🔥 暴躁老板", relation: "boss", personality: 90, mood: 70 },
+  { label: "🧑‍💼 讲道理的领导", relation: "boss", personality: 35, mood: 20 },
+  { label: "🎭 爱面子的朋友", relation: "friend", personality: 60, mood: 40 },
+  { label: "🫧 敏感的朋友", relation: "friend", personality: 75, mood: 55 },
+  { label: "😰 焦虑的父母", relation: "parent", personality: 40, mood: 65 },
+  { label: "🗣️ 强势的父母", relation: "parent", personality: 80, mood: 50 },
+  { label: "🧊 高冷的恋人", relation: "lover", personality: 80, mood: 15 },
+  { label: "🌋 情绪化的恋人", relation: "lover", personality: 50, mood: 90 },
+];
+
+const OPENING_INSTRUCTION = "彩排开始。请用上面规定的真人语气，自然地说出开场第一句话，把这场对话开起来。只输出这一句话本身，不要任何解释。";
+
+/* ================= 状态 ================= */
+let state = {
+  scenario: null,
+  relation: null,
+  personality: 50,
+  mood: 30,
+  preset: null,
+  apiMessages: [],   // 发给 API 的完整消息（含 system 与开场指令）
+  display: [],       // 展示用（不含开场指令），{role, text}
+  busy: false,
+};
+
+/* 自定义场景（存 localStorage，刷新不丢） */
+function getCustomScenarios() {
+  try { return JSON.parse(localStorage.getItem("lr_custom") || "[]"); } catch (e) { return []; }
+}
+function saveCustomScenarios(list) { localStorage.setItem("lr_custom", JSON.stringify(list)); }
+function findScenario(id) {
+  return SCENARIOS.find(s => s.id === id) || getCustomScenarios().find(s => s.id === id);
+}
+
+/* ================= 工具 ================= */
+const $ = (s) => document.querySelector(s);
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function relLabel(id) { const r = RELATIONS.find(x => x.id === id); return r ? r.label : "朋友"; }
+function pText(v) { return v < 34 ? "温和" : (v < 67 ? "中性" : "强势"); }
+function mText(v) { return v < 34 ? "平静" : (v < 67 ? "一般" : "激动"); }
+function pDesc(v) {
+  if (v < 20) return "非常温和、好说话";
+  if (v < 40) return "偏温和、通情达理";
+  if (v < 60) return "中性，讲道理但有主见";
+  if (v < 80) return "偏强势、有压迫感";
+  return "非常强势、咄咄逼人";
+}
+function mDesc(v) {
+  if (v < 20) return "很平静、情绪稳定";
+  if (v < 40) return "比较平静，略带防备";
+  if (v < 60) return "有些情绪，容易被点燃";
+  if (v < 80) return "比较激动、情绪上头";
+  return "非常激动甚至愤怒，一点就着";
+}
+
+/* ================= 渲染：场景 & 人设 ================= */
+function renderScenarios() {
+  const g = $("#scenarioGrid");
+  g.innerHTML = "";
+  const all = [...SCENARIOS, ...getCustomScenarios()];
+  all.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "card" + (state.scenario === s.id ? " sel" : "");
+    const del = s.custom ? `<span class="del-x" data-id="${s.id}">✕</span>` : "";
+    b.innerHTML = `<span class="em">${s.emoji || "✍️"}</span><span><span class="tt">${s.title}</span><div class="dd">${s.goal || s.bg || ""}</div></span>${del}`;
+    b.onclick = (e) => {
+      if (e.target.classList && e.target.classList.contains("del-x")) { deleteCustom(s.id); return; }
+      state.scenario = s.id;
+      if (!state.relation) state.relation = s.relation || "friend";
+      renderScenarios(); updatePreview(); $("#btnStart").disabled = false;
+    };
+    g.appendChild(b);
+  });
+  const add = document.createElement("button");
+  add.className = "card add-card";
+  add.innerHTML = `<span class="em">➕</span><span><span class="tt">自定义场景</span><div class="dd">自己设定处境和目标</div></span>`;
+  add.onclick = openCustomModal;
+  g.appendChild(add);
+}
+function deleteCustom(id) {
+  saveCustomScenarios(getCustomScenarios().filter(s => s.id !== id));
+  if (state.scenario === id) { state.scenario = null; $("#btnStart").disabled = true; }
+  renderScenarios(); updatePreview();
+}
+function renderRelations() {
+  const r = $("#relRow"); r.innerHTML = "";
+  RELATIONS.forEach(x => {
+    const b = document.createElement("button");
+    b.className = "pill" + (state.relation === x.id ? " sel" : "");
+    b.textContent = x.label;
+    b.onclick = () => { state.relation = x.id; state.preset = null; renderRelations(); renderPresets(); updatePreview(); };
+    r.appendChild(b);
+  });
+}
+function renderPresets() {
+  const p = $("#presetRow"); p.innerHTML = "";
+  PRESETS.forEach(x => {
+    const b = document.createElement("button");
+    b.className = "preset" + (state.preset === x.label ? " sel" : "");
+    b.textContent = x.label;
+    b.onclick = () => {
+      state.preset = x.label; state.relation = x.relation;
+      state.personality = x.personality; state.mood = x.mood;
+      $("#personality").value = x.personality; $("#mood").value = x.mood;
+      updateSliders(); renderRelations(); renderPresets(); updatePreview();
+    };
+    p.appendChild(b);
+  });
+}
+function updateSliders() {
+  $("#pLabel").textContent = pText(state.personality);
+  $("#mLabel").textContent = mText(state.mood);
+}
+function updatePreview() {
+  const sc = findScenario(state.scenario);
+  const el = $("#preview");
+  if (!sc) { el.innerHTML = "选好场景后，这里会显示本次彩排的对手戏设定。"; return; }
+  el.innerHTML = `对手是你的 <b>${relLabel(state.relation)}</b>，性格偏<b>${pText(state.personality)}</b>（${state.personality}/100），当前情绪<b>${mText(state.mood)}</b>（${state.mood}/100）。<br>场景目标：${sc.goal}`;
+}
+
+/* ================= 提示词 ================= */
+function buildRolePrompt() {
+  const sc = findScenario(state.scenario);
+  return `你在扮演这场戏里的"对方"，用户扮演"主角"。你不是"AI助手"、不是客服，你就是"对方"本人，用这个人的嘴说话。下面所有"你"都指你扮演的"对方"。
+
+【你是谁】
+- 你和用户（主角）的关系：${relLabel(state.relation)}
+- 你的性格：${pDesc(state.personality)}（温和→强势约 ${state.personality}/100）
+- 你现在的心情：${mDesc(state.mood)}（平静→激动约 ${state.mood}/100）
+
+【这场戏】
+- 场景：${sc.title}
+- 主角（用户）的处境：${sc.bg}
+- 主角（用户）想达成的目的：${sc.goal}（你要像真人一样对此做出自然反应，可以松口、抗拒、装傻、顶回去，取决于你的人设和当下情绪）
+
+【说话要像真人，严禁"AI味"】
+1. 短、碎、口语。通常 1~2 句话，几个字也行（"嗯。""行吧。""……"）。允许不完整句、省略主语、半截话、省略号、语气词（嗯、啊、哦、唉、啧、靠、哎、行、得）。
+2. 禁止这些AI腔：不要"我理解你/我明白你的感受/其实/确实/总的来说/换句话说/所以你的意思是"；不要每条结尾都反问（"你觉得呢？""可以吗？"）；不要复述对方刚说的话；不要过度礼貌、不要强行共情、不要把道理讲得太完整。
+3. 情绪别直说，用语气和行为带出来。不要写"我很生气/我很伤心/我很紧张"，换成真实反应（"你倒是挺会说啊。""……行，你继续。""呵。"）。情绪越激动，往往话越少、越冷、越平。
+4. 像在发微信：可以不耐烦、爱面子、嘴硬、口是心非、突然转移话题、不想接话、敷衍、打断。你不需要总是配合、不需要总是讲理，要有真实的人味和毛病。
+5. 别长篇大论、别分点、别写工整的排比、别用表情符号和颜文字。
+6. 随着对话推进，你的态度可以真的变化：被说动就松口，被激到就顶回去，但变化要符合你的人设，不要突然变成知心朋友。
+
+【输出】
+只输出你作为这个人说的话本身。不要任何旁白、动作描写、括号注释、角色名、引导语。用"……"表示停顿或沉默。
+
+【示例对比】
+【AI味】"我理解你现在的心情，其实我们可以好好沟通一下，你觉得呢？"
+【真人】"……你继续，我听着。"
+
+【AI味】"听到你这么说我真的很伤心，我一直在乎我们的关系。"
+【真人】"行，你要走就走吧。"
+
+【AI味】"首先我要感谢你，其次我想表达一下我的看法，总体来说……"
+【真人】"别扯那些，直接说事。"`;
+}
+
+function buildReportPrompt() {
+  const sc = findScenario(state.scenario);
+  const dialog = state.display.map(m => (m.role === "user" ? "主角：" : "角色：") + m.text).join("\n");
+  return `你是「人生彩排」的复盘教练。下面是一场彩排对话：用户（主角）面对角色「${relLabel(state.relation)}」完成场景「${sc.title}」。
+
+【用户目标】${sc.goal}
+
+【对话记录】
+${dialog}
+
+请严格只输出一个 JSON 对象（不要任何多余文字、不要 markdown 代码块围栏），字段如下：
+{"达成度":0到100的整数,"达成评价":"一句话说明目标达成得如何","关系分":-10到10的整数,"关系评价":"一句话说明对这段关系的影响","情绪管理":"一句话评价用户是否稳住情绪、哪个时刻最危险","关键转折":"一句话指出哪句话让局面变好或变差","更优说法":[{"原话":"引用用户某句原话","优化":"更好的说法"}],"总结":"一句话总结建议"}`;
+}
+
+/* ================= API 调用 ================= */
+function getCfg() {
+  return {
+    apiKey: localStorage.getItem("lr_api_key") || "",
+    model: localStorage.getItem("lr_model") || "deepseek-chat",
+  };
+}
+async function callChat(messages, temperature) {
+  const cfg = getCfg();
+  if (!cfg.apiKey) { openSettings(); throw new Error("请先在右上角设置里填写 API Key"); }
+  const res = await fetch("/api/chat", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ apiKey: cfg.apiKey, model: cfg.model, messages, temperature }),
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "请求失败");
+  return data.content;
+}
+
+/* ================= 对话 ================= */
+function addBubble(role, text, who) {
+  const log = $("#chatLog");
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + (role === "user" ? "user" : "npc");
+  const inner = `<div class="bubble">${(who ? `<div class="who">${who}</div>` : "")}${escapeHtml(text)}</div>`;
+  wrap.innerHTML = inner;
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+}
+function addError(text) {
+  const log = $("#chatLog");
+  const wrap = document.createElement("div");
+  wrap.className = "msg npc";
+  wrap.innerHTML = `<div class="bubble err-bubble">${escapeHtml(text)}</div>`;
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+}
+function showTyping() {
+  const log = $("#chatLog");
+  const d = document.createElement("div");
+  d.className = "msg npc typing"; d.id = "typing";
+  d.innerHTML = `<div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>`;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function hideTyping() { const d = $("#typing"); if (d) d.remove(); }
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+async function startRehearsal() {
+  const sc = findScenario(state.scenario);
+  state.apiMessages = [{ role: "system", content: buildRolePrompt() }];
+  state.display = [];
+  $("#chatTitle").textContent = sc.emoji + " " + sc.title;
+  $("#chatPersona").textContent = `对手：${relLabel(state.relation)} · 性格${pText(state.personality)} · 情绪${mText(state.mood)}`;
+  switchView("chat");
+  $("#chatLog").innerHTML = "";
+  $("#input").value = "";
+  state.busy = true; $("#btnSend").disabled = true; showTyping();
+  try {
+    const msgs = [...state.apiMessages, { role: "user", content: OPENING_INSTRUCTION }];
+    const opening = await callChat(msgs, 0.85);
+    state.apiMessages.push({ role: "user", content: OPENING_INSTRUCTION });
+    state.apiMessages.push({ role: "assistant", content: opening });
+    state.display.push({ role: "npc", text: opening });
+    hideTyping(); addBubble("npc", opening, relLabel(state.relation));
+  } catch (e) {
+    hideTyping(); addError("开场失败：" + e.message + "。请检查设置里的 API Key 后，点「再彩排一次」或重新开始。");
+  } finally {
+    state.busy = false; $("#btnSend").disabled = false; $("#input").focus();
+  }
+}
+
+async function sendMessage() {
+  if (state.busy) return;
+  const inp = $("#input"); const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ""; inp.style.height = "auto";
+  addBubble("user", text, "我");
+  state.display.push({ role: "user", text });
+  state.apiMessages.push({ role: "user", content: text });
+
+  state.busy = true; $("#btnSend").disabled = true; showTyping();
+  try {
+    const reply = await callChat(state.apiMessages, 0.85);
+    state.apiMessages.push({ role: "assistant", content: reply });
+    state.display.push({ role: "npc", text: reply });
+    hideTyping(); addBubble("npc", reply, relLabel(state.relation));
+  } catch (e) {
+    hideTyping(); addError("回复失败：" + e.message);
+  } finally {
+    state.busy = false; $("#btnSend").disabled = false; $("#input").focus();
+  }
+}
+
+async function endRehearsal() {
+  if (state.busy || state.display.length === 0) return;
+  switchView("report");
+  $("#reportBody").innerHTML = `<div class="r-card"><div class="k">正在复盘…</div><div class="v">AI 正在分析这段对话，请稍候。</div></div>`;
+  try {
+    const report = await callChat([{ role: "system", content: buildReportPrompt() }], 0.3);
+    renderReport(report);
+  } catch (e) {
+    $("#reportBody").innerHTML = `<div class="r-card"><div class="k">复盘失败</div><div class="v">${escapeHtml(e.message)}</div></div>`;
+  }
+}
+
+function renderReport(raw) {
+  let r;
+  try { r = parseReport(raw); } catch (e) { r = null; }
+  const body = $("#reportBody");
+  if (!r) {
+    body.innerHTML = `<div class="r-card"><div class="k">复盘报告</div><div class="v" style="white-space:pre-wrap">${escapeHtml(raw)}</div></div>`;
+    return;
+  }
+  const reach = numOr(r.达成度, 0);
+  const rel = numOr(r.关系分, 0);
+  const reachCls = reach >= 75 ? "good" : (reach >= 40 ? "mid" : "bad");
+  const relCls = rel >= 3 ? "good" : (rel <= -3 ? "bad" : "mid");
+  const relSign = rel > 0 ? "+" : "";
+  const betters = Array.isArray(r.更优说法) ? r.更优说法.filter(x => x && x.原话) : [];
+  body.innerHTML = `
+    <div class="score-hero">
+      <div class="score-box"><div class="num ${reachCls}">${reach}%</div><div class="lab">目标达成度</div></div>
+      <div class="score-box"><div class="num ${relCls}">${relSign}${rel}</div><div class="lab">关系影响（-10 ~ +10）</div></div>
+    </div>
+    <div class="r-card"><div class="k">🎯 达成评价</div><div class="v">${escapeHtml(r.达成评价 || "—")}</div></div>
+    <div class="r-card"><div class="k">💞 关系评价</div><div class="v">${escapeHtml(r.关系评价 || "—")}</div></div>
+    <div class="r-card"><div class="k">🧘 情绪管理</div><div class="v">${escapeHtml(r.情绪管理 || "—")}</div></div>
+    <div class="r-card"><div class="k">⚡ 关键转折</div><div class="v">${escapeHtml(r.关键转折 || "—")}</div></div>
+    <div class="r-card"><div class="k">💡 更优说法</div>
+      ${betters.length ? betters.map(b => `<div class="better-item"><div class="orig">原话：${escapeHtml(b.原话)}</div><div class="opt">改成：${escapeHtml(b.优化 || "—")}</div></div>`).join("") : '<div class="v">—</div>'}
+    </div>
+    <div class="r-card summary-box"><div class="k">📌 一句话总结</div><div class="v">${escapeHtml(r.总结 || "—")}</div></div>
+  `;
+}
+function numOr(v, d) { const n = Number(v); return Number.isFinite(n) ? n : d; }
+function parseReport(text) {
+  let t = (text || "").trim();
+  t = t.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+  const s = t.indexOf("{"), e = t.lastIndexOf("}");
+  if (s >= 0 && e > s) t = t.slice(s, e + 1);
+  return JSON.parse(t);
+}
+
+/* ================= 视图切换 ================= */
+function switchView(name) {
+  $("#view-setup").style.display = name === "setup" ? "block" : "none";
+  $("#view-chat").style.display = name === "chat" ? "block" : "none";
+  $("#view-report").style.display = name === "report" ? "block" : "none";
+  window.scrollTo(0, 0);
+}
+
+/* ================= 设置 ================= */
+function openSettings() {
+  $("#apiKey").value = localStorage.getItem("lr_api_key") || "";
+  $("#modelSel").value = localStorage.getItem("lr_model") || "deepseek-chat";
+  $("#modalSettings").classList.add("show");
+}
+function closeSettings() { $("#modalSettings").classList.remove("show"); }
+function openCustomModal() {
+  $("#cTitle").value = ""; $("#cBg").value = ""; $("#cGoal").value = "";
+  $("#modalCustom").classList.add("show");
+  setTimeout(() => $("#cTitle").focus(), 50);
+}
+function closeCustomModal() { $("#modalCustom").classList.remove("show"); }
+function saveCustomScenario() {
+  const title = $("#cTitle").value.trim();
+  const bg = $("#cBg").value.trim();
+  const goal = $("#cGoal").value.trim();
+  if (!title || !bg || !goal) { toast("标题、背景、目的都要填哦"); return; }
+  const list = getCustomScenarios();
+  list.push({ id: "custom-" + Date.now(), emoji: "✍️", title, bg, goal, relation: null, custom: true });
+  saveCustomScenarios(list);
+  state.scenario = list[list.length - 1].id;
+  if (!state.relation) state.relation = "friend";
+  closeCustomModal();
+  renderScenarios(); updatePreview(); $("#btnStart").disabled = false;
+  toast("已添加自定义场景 ✅");
+}
+function saveSettings() {
+  const key = $("#apiKey").value.trim();
+  if (!key) { toast("请先粘贴 API Key"); return; }
+  localStorage.setItem("lr_api_key", key);
+  localStorage.setItem("lr_model", $("#modelSel").value);
+  closeSettings(); toast("已保存 ✅");
+}
+async function testKey() {
+  const key = $("#apiKey").value.trim();
+  const model = $("#modelSel").value;
+  if (!key) { toast("请先粘贴 API Key"); return; }
+  toast("正在测试…");
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ apiKey: key, model, messages: [{ role: "user", content: "请只回复两个字：ok" }], temperature: 0 }),
+    });
+    const data = await res.json();
+    if (data.ok) { toast("连接成功 ✅ 可以开始彩排了"); }
+    else { toast("失败：" + (data.error || "未知错误")); }
+  } catch (e) { toast("网络错误：" + e.message); }
+}
+
+/* ================= 事件绑定 ================= */
+$("#btnStart").onclick = startRehearsal;
+$("#btnSend").onclick = sendMessage;
+$("#btnEnd").onclick = endRehearsal;
+$("#btnAgain").onclick = () => { switchView("chat"); startRehearsal(); };
+$("#btnBack").onclick = () => switchView("setup");
+$("#btnSettings").onclick = openSettings;
+$("#btnSaveKey").onclick = saveSettings;
+$("#btnTestKey").onclick = testKey;
+$("#modalSettings").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeSettings(); });
+$("#btnCancelCustom").onclick = closeCustomModal;
+$("#btnSaveCustom").onclick = saveCustomScenario;
+$("#modalCustom").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeCustomModal(); });
+
+$("#personality").addEventListener("input", (e) => { state.personality = Number(e.target.value); state.preset = null; renderPresets(); updateSliders(); updatePreview(); });
+$("#mood").addEventListener("input", (e) => { state.mood = Number(e.target.value); state.preset = null; renderPresets(); updateSliders(); updatePreview(); });
+
+const input = $("#input");
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; });
+
+/* ================= 初始化 ================= */
+renderScenarios();
+renderRelations();
+renderPresets();
+updateSliders();
+updatePreview();
+</script>
+</body>
+</html>
